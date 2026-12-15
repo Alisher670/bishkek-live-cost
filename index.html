@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="Сравните ежемесячные расходы на жильё, коммунальные услуги и дорогу по районам Бишкека.">
+  <title>Bishkek Live Cost — расходы на жизнь</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, select { -webkit-tap-highlight-color: transparent; }
+    .focus-ring:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="absolute -right-36 -top-40 h-96 w-96 rounded-full bg-blue-100/60 blur-3xl"></div>
+    <div class="absolute -left-40 top-[32rem] h-96 w-96 rounded-full bg-emerald-100/50 blur-3xl"></div>
+  </div>
+
+  <header class="border-b border-slate-200/80 bg-white/80 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <a href="#" class="flex items-center gap-3 focus-ring rounded-lg" aria-label="Bishkek Live Cost — главная">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-black text-white shadow-lg shadow-blue-600/20">B</span>
+        <span>
+          <span class="block text-sm font-bold tracking-tight text-slate-900">Bishkek <span class="text-blue-600">Live Cost</span></span>
+          <span class="block text-xs text-slate-500">Ваш город. Ваш расчёт.</span>
+        </span>
+      </a>
+      <div class="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 sm:flex">
+        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+        Аналитика по районам Бишкека
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <section class="mb-8 max-w-3xl">
+      <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
+        Персональный калькулятор
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Сколько стоит жизнь в Бишкеке?</h1>
+      <p class="mt-3 text-base leading-7 text-slate-600">Настройте параметры — сравните жильё, коммунальные расходы и дорогу до работы или учёбы.</p>
+    </section>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[350px_minmax(0,1fr)]">
+      <aside class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="settings-title">
+        <div class="mb-6 flex items-start justify-between">
+          <div>
+            <h2 id="settings-title" class="text-lg font-bold text-slate-900">Параметры расчёта</h2>
+            <p class="mt-1 text-sm text-slate-500">Измените условия под себя</p>
+          </div>
+          <span class="rounded-lg bg-slate-100 p-2 text-slate-500" aria-hidden="true">⚙</span>
+        </div>
+
+        <fieldset>
+          <legend class="mb-2.5 text-sm font-semibold text-slate-700">Способ проживания</legend>
+          <div class="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+            <button type="button" data-mode="rent" aria-pressed="true" class="mode-button focus-ring rounded-lg px-3 py-2.5 text-sm font-semibold transition">Аренда</button>
+            <button type="button" data-mode="buy" aria-pressed="false" class="mode-button focus-ring rounded-lg px-3 py-2.5 text-sm font-semibold transition">Покупка</button>
+          </div>
+          <p id="mode-note" class="mt-2 text-xs leading-5 text-slate-500">Ежемесячная стоимость аренды квартиры.</p>
+        </fieldset>
+
+        <div class="mt-5">
+          <label for="district-select" class="mb-2.5 block text-sm font-semibold text-slate-700">Район</label>
+          <div class="relative">
+            <select id="district-select" class="focus-ring w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 pr-10 text-sm font-medium text-slate-800 shadow-sm transition hover:border-slate-300"></select>
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400" aria-hidden="true">⌄</span>
+          </div>
+        </div>
+
+        <fieldset class="mt-5">
+          <legend class="mb-2.5 text-sm font-semibold text-slate-700">Количество комнат</legend>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-rooms="oneRoom" aria-pressed="true" class="room-button focus-ring rounded-xl border px-3 py-2.5 text-sm font-semibold transition">1 комната</button>
+            <button type="button" data-rooms="twoRoom" aria-pressed="false" class="room-button focus-ring rounded-xl border px-3 py-2.5 text-sm font-semibold transition">2 комнаты</button>
+            <button type="button" data-rooms="threeRoom" aria-pressed="false" class="room-button focus-ring rounded-xl border px-3 py-2.5 text-sm font-semibold transition">3 комнаты</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="mt-5">
+          <legend class="mb-2.5 text-sm font-semibold text-slate-700">Сезон</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-season="summer" aria-pressed="true" class="season-button focus-ring flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition">
+              <span aria-hidden="true">☀</span> Лето
+            </button>
+            <button type="button" data-season="winter" aria-pressed="false" class="season-button focus-ring flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition">
+              <span aria-hidden="true">❄</span> Зима
+            </button>
+          </div>
+        </fieldset>
+
+        <div class="mt-5">
+          <label for="transport-select" class="mb-2.5 block text-sm font-semibold text-slate-700">Как добираетесь?</label>
+          <div class="relative">
+            <select id="transport-select" class="focus-ring w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 pr-10 text-sm leading-5 text-slate-800 shadow-sm transition hover:border-slate-300">
+              <option value="public">Общественный транспорт (~1 500 сом/мес)</option>
+              <option value="taxi">Такси (расчёт от времени в пути)</option>
+              <option value="car">Личное авто (бензин с учётом пробок)</option>
+            </select>
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400" aria-hidden="true">⌄</span>
+          </div>
+          <p id="transport-note" class="mt-2 text-xs leading-5 text-slate-500"></p>
+        </div>
+
+        <div id="mortgage-settings" class="mt-5 hidden border-t border-slate-100 pt-5">
+          <div class="mb-4">
+            <h3 class="text-sm font-bold text-slate-800">Настройки ипотеки</h3>
+            <p class="mt-1 text-xs leading-5 text-slate-500">Изменяйте параметры — расчёт обновится сразу.</p>
+          </div>
+
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <label for="area-range" class="text-sm font-semibold text-slate-700">Площадь квартиры</label>
+              <span class="rounded-lg bg-blue-50 px-2 py-1 text-sm font-bold text-blue-700"><span id="area-value">42</span> м²</span>
+            </div>
+            <input id="area-range" type="range" min="25" max="200" step="1" value="42" class="h-2 w-full cursor-pointer accent-blue-600" aria-describedby="area-hint">
+            <p id="area-hint" class="mt-1.5 text-xs text-slate-400">Ориентир по количеству комнат</p>
+          </div>
+
+          <div class="mt-5">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <label for="down-payment-range" class="text-sm font-semibold text-slate-700">Первоначальный взнос</label>
+              <span class="rounded-lg bg-emerald-50 px-2 py-1 text-sm font-bold text-emerald-700"><span id="down-payment-value">20</span>%</span>
+            </div>
+            <input id="down-payment-range" type="range" min="10" max="70" step="1" value="20" class="h-2 w-full cursor-pointer accent-emerald-600">
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <div>
+              <label for="loan-term" class="mb-2 block text-sm font-semibold text-slate-700">Срок кредита</label>
+              <div class="relative">
+                <select id="loan-term" class="focus-ring w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-8 text-sm font-medium text-slate-800">
+                  <option value="5">5 лет</option>
+                  <option value="10" selected>10 лет</option>
+                  <option value="15">15 лет</option>
+                  <option value="20">20 лет</option>
+                </select>
+                <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400" aria-hidden="true">⌄</span>
+              </div>
+            </div>
+            <div>
+              <div class="mb-2 flex items-center justify-between gap-1">
+                <label for="interest-rate-range" class="text-sm font-semibold text-slate-700">Ставка</label>
+                <span class="text-sm font-bold text-slate-700"><span id="interest-rate-value">14</span>%</span>
+              </div>
+              <input id="interest-rate-range" type="range" min="0" max="30" step="0.1" value="14" class="mt-2 h-2 w-full cursor-pointer accent-blue-600">
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="min-w-0 space-y-6" aria-label="Аналитика расходов">
+        <article class="overflow-hidden rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-blue-500 p-6 text-white shadow-xl shadow-blue-900/10 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-blue-100">Ориентировочные расходы в месяц</p>
+              <div class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h2 id="total-cost" class="text-4xl font-bold tracking-tight sm:text-5xl">—</h2>
+                <span class="text-sm font-semibold text-blue-100">сом</span>
+              </div>
+              <p id="total-context" class="mt-2 text-sm text-blue-100">—</p>
+            </div>
+            <span class="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-semibold backdrop-blur" aria-label="Валюта — кыргызский сом">KGS <span aria-hidden="true">↗</span></span>
+          </div>
+
+          <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <p id="housing-label" class="text-xs font-medium text-blue-100">Аренда жилья</p>
+              <p id="housing-cost" class="mt-1.5 text-xl font-bold">—</p>
+              <p class="mt-1 text-xs text-blue-100">в месяц</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <p class="text-xs font-medium text-blue-100">Коммунальные услуги</p>
+              <p id="utilities-cost" class="mt-1.5 text-xl font-bold">—</p>
+              <p id="utilities-season" class="mt-1 text-xs text-blue-100">—</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <p class="text-xs font-medium text-blue-100">Транспорт</p>
+              <p id="transport-cost" class="mt-1.5 text-xl font-bold">—</p>
+              <p class="mt-1 text-xs text-blue-100">в месяц</p>
+            </div>
+          </div>
+        </article>
+
+        <article id="purchase-summary" class="hidden rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Расчёт ипотеки</p>
+              <h2 class="mt-1 text-lg font-bold text-slate-900">Полная финансовая картина</h2>
+            </div>
+            <span class="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-600">Расчётная оценка · KGS</span>
+          </div>
+          <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-xl bg-slate-50 p-4">
+              <p class="text-xs font-medium text-slate-500">Полная стоимость квартиры</p>
+              <p id="apartment-price" class="mt-2 text-lg font-bold text-slate-900">—</p>
+              <p class="mt-1 text-xs text-slate-500"><span id="price-per-sqm">—</span> сом/м²</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50/70 p-4">
+              <p class="text-xs font-medium text-emerald-800">Первоначальный взнос</p>
+              <p id="down-payment-amount" class="mt-2 text-lg font-bold text-emerald-900">—</p>
+              <p id="down-payment-caption" class="mt-1 text-xs text-emerald-700">—</p>
+            </div>
+            <div class="rounded-xl bg-blue-50/70 p-4">
+              <p class="text-xs font-medium text-blue-800">Ежемесячный платёж</p>
+              <p id="monthly-payment" class="mt-2 text-lg font-bold text-blue-900">—</p>
+              <p id="loan-caption" class="mt-1 text-xs text-blue-700">—</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4">
+              <p class="text-xs font-medium text-slate-500">Всего выплат банку</p>
+              <p id="total-bank-payments" class="mt-2 text-lg font-bold text-slate-900">—</p>
+              <p class="mt-1 text-xs text-slate-500">взнос + все платежи по кредиту</p>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-100 bg-amber-50/70 px-4 py-3">
+            <span class="text-sm font-medium text-amber-900">Переплата по процентам за весь срок</span>
+            <span id="interest-overpayment" class="text-base font-bold text-amber-900">—</span>
+          </div>
+          <p class="mt-3 text-xs leading-5 text-slate-400">Аннуитетная оценка без комиссий, страховки и дополнительных банковских расходов. Общая сумма выплат включает первоначальный взнос.</p>
+        </article>
+
+        <div class="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(270px,0.9fr)]">
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Лето или зима?</h2>
+                <p class="mt-1 text-sm text-slate-500">Сравнение ежемесячных расходов по сезонам</p>
+              </div>
+              <span class="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">KGS / месяц</span>
+            </div>
+            <div class="mt-5 h-64">
+              <canvas id="expenses-chart" role="img" aria-label="Столбчатая диаграмма расходов летом и зимой"></canvas>
+            </div>
+          </article>
+
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Район в фокусе</p>
+                <h2 id="district-name" class="mt-1.5 text-lg font-bold leading-snug text-slate-900">—</h2>
+              </div>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-600" aria-hidden="true">⌖</span>
+            </div>
+            <p id="district-description" class="mt-3 text-sm leading-6 text-slate-600">—</p>
+
+            <div class="mt-5 space-y-4">
+              <div>
+                <div class="mb-1.5 flex items-center justify-between text-sm">
+                  <span class="font-medium text-slate-600">Экология</span>
+                  <span class="font-bold text-slate-800"><span id="ecology-score">—</span><span class="text-slate-400"> / 10</span></span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Оценка экологии" aria-valuemin="0" aria-valuemax="10">
+                  <div id="ecology-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500"></div>
+                </div>
+              </div>
+              <div>
+                <div class="mb-1.5 flex items-center justify-between text-sm">
+                  <span class="font-medium text-slate-600">Инфраструктура</span>
+                  <span class="font-bold text-slate-800"><span id="infra-score">—</span><span class="text-slate-400"> / 10</span></span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Оценка инфраструктуры" aria-valuemin="0" aria-valuemax="10">
+                  <div id="infra-bar" class="h-full rounded-full bg-blue-500 transition-all duration-500"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-3">
+              <span class="flex items-center gap-2 text-sm font-medium text-slate-600"><span class="text-blue-600" aria-hidden="true">◷</span> До центра в час пик</span>
+              <span class="font-bold text-slate-900"><span id="commute-time">—</span> мин</span>
+            </div>
+          </article>
+        </div>
+
+        <p class="px-1 text-xs leading-5 text-slate-400">Расчёты ориентировочные и не являются офертой. Фактические цены, коммунальные платежи и время в пути могут отличаться.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="mt-6 border-t border-slate-200/80 bg-white/60">
+    <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <span>© Bishkek Live Cost</span>
+      <span>Оценки для планирования бюджета · Кыргызский сом (KGS)</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
